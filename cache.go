@@ -405,12 +405,16 @@ func (cd *Cache) _unmarshal(b []byte, value interface{}) error {
 
 //------------------------------------------------------------------------------
 
+// Stats counts Redis lookups by a Cache. Requests served by the local cache
+// do not affect either counter.
 type Stats struct {
-	Hits   uint64
+	// Hits counts successful Redis GETs, even if unmarshaling later fails.
+	Hits uint64
+	// Misses counts missing keys and all other Redis GET errors.
 	Misses uint64
 }
 
-// Stats returns cache statistics.
+// Stats returns a snapshot of the counters, or nil if Options.StatsEnabled is false.
 func (cd *Cache) Stats() *Stats {
 	if !cd.opt.StatsEnabled {
 		return nil
